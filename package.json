@@ -1,6 +1,6 @@
 {
   "name": "quiz-ao-vivo",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Quiz interativo em tempo real para até 250 participantes",
   "main": "server.js",
   "scripts": {
