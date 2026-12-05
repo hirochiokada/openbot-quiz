@@ -6,10 +6,10 @@
 <title>Apresentação · Quiz ao Vivo</title>
 <link rel="stylesheet" href="/css/app.css">
 <style>
-  body { background: #120b3a; color: #fff; overflow-x: hidden; }
-  .stage { min-height: 100vh; padding: 2.2vh 3vw 110px; display: flex; flex-direction: column; background: radial-gradient(1200px 700px at 15% 0%, #3a24c4 0%, transparent 60%), radial-gradient(900px 600px at 100% 100%, #7a2fb8 0%, transparent 60%), #120b3a; }
+  body { background: var(--stage-bg, #120b3a); color: var(--stage-ink, #fff); overflow-x: hidden; }
+  .stage { min-height: 100vh; padding: 2.2vh 3vw 110px; display: flex; flex-direction: column; background: var(--stage-bg, radial-gradient(1200px 700px at 15% 0%, #3a24c4 0%, transparent 60%), radial-gradient(900px 600px at 100% 100%, #7a2fb8 0%, transparent 60%), #120b3a); }
   .s-top { display: flex; align-items: center; gap: 1rem; font-weight: 700; opacity: .9; }
-  .s-top .pill { background: rgba(255,255,255,.14); padding: .35rem .9rem; border-radius: 999px; }
+  .s-top .pill { background: var(--overlay, rgba(255,255,255,.14)); padding: .35rem .9rem; border-radius: 999px; }
   h1.title { font-size: clamp(1.6rem, 3.4vw, 3.2rem); margin: 0; }
   .lobby { flex: 1; display: grid; grid-template-columns: minmax(280px, 42vh) 1fr; gap: 4vw; align-items: center; margin-top: 2vh; }
   .qrbox { background: #fff; border-radius: 22px; padding: 1.4vh; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -19,7 +19,7 @@
   .bigcode { font-size: clamp(2.4rem, 6vw, 5.5rem); font-weight: 900; letter-spacing: .12em; line-height: 1; margin-top: .4rem; }
   .count { font-size: clamp(1.2rem, 2vw, 1.8rem); font-weight: 800; margin: 1.5vh 0; display: flex; align-items: center; gap: .6rem; }
   .names { display: flex; flex-wrap: wrap; gap: .5rem; max-height: 48vh; overflow: auto; align-content: flex-start; }
-  .chip { background: rgba(255,255,255,.14); padding: .45rem .8rem; border-radius: 999px; font-weight: 700; display: inline-flex; gap: .4rem; align-items: center; }
+  .chip { background: var(--overlay, rgba(255,255,255,.14)); padding: .45rem .8rem; border-radius: 999px; font-weight: 700; display: inline-flex; gap: .4rem; align-items: center; }
   .chip.new { animation: pop .25s ease-out; }
   .chip.off { opacity: .45; }
   .chip button { background: rgba(255,255,255,.16); border: 0; color: #fff; padding: .2rem .45rem; min-width: 32px; min-height: 32px; border-radius: 999px; font-size: .9rem; opacity: .9; }
@@ -57,7 +57,7 @@
   @keyframes slide { from { transform: translateX(-30px); opacity: 0; } }
   .lb-scroll { max-height: 62vh; overflow: auto; }
 
-  .controls { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(10,6,35,.92); backdrop-filter: blur(8px); border-top: 1px solid rgba(255,255,255,.12); padding: .7rem 1rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; z-index: 20; transition: transform .25s; }
+  .controls { position: fixed; left: 0; right: 0; bottom: 0; color: #fff; background: rgba(10,6,35,.92); backdrop-filter: blur(8px); border-top: 1px solid rgba(255,255,255,.12); padding: .7rem 1rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; z-index: 20; transition: transform .25s; }
   .controls.hide { transform: translateY(100%); }
   .controls button, .controls .btn { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.18); }
   .controls button:hover, .controls .btn:hover { background: rgba(255,255,255,.2); }
@@ -76,7 +76,7 @@
   .dotc { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
   .dotc.off { background: #c4c4d4; }
   .gab { font-size: .85rem; background: rgba(124,245,168,.18); color: #b8ffd2; padding: .3rem .6rem; border-radius: 8px; }
-  .paused-banner { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(10,6,35,.7); font-size: clamp(2rem, 5vw, 4.5rem); font-weight: 900; z-index: 15; pointer-events: none; }
+  .paused-banner { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(10,6,35,.7); font-size: clamp(2rem, 5vw, 4.5rem); font-weight: 900; z-index: 15; pointer-events: none; }
   .podium { display: flex; justify-content: center; align-items: flex-end; gap: 2vw; margin: 3vh 0 2vh; }
   .pod { text-align: center; width: clamp(120px, 18vw, 240px); }
   .pod .blk { border-radius: 14px 14px 0 0; display: grid; place-items: center; font-size: clamp(2rem, 4vw, 3.6rem); font-weight: 900; }
@@ -110,6 +110,7 @@
 </aside>
 
 <script src="/socket.io/socket.io.js"></script>
+<script src="/js/theme.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/host.js"></script>
 </body>

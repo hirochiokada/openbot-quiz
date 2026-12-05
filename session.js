@@ -258,6 +258,12 @@ class LiveSession {
   }
 
   // ---------------- visões
+  // tema enviado ao apresentador e aos participantes (logo já como URL curta, ver extractImages)
+  themeView() {
+    const t = this.quiz.theme || {};
+    return { background: t.background || null, logo: t.logo || null, logoBacking: !!t.logoBacking };
+  }
+
   ranking() { return rank([...this.participants.values()]); }
 
   leaderboard(limitOverride) {
@@ -307,6 +313,7 @@ class LiveSession {
       serverNow: Date.now(),
       quiz: {
         title: this.quiz.title, description: this.quiz.description, coverImage: this.quiz.coverImage,
+        theme: this.themeView(),
         openingMessage: this.quiz.openingMessage,
         closingMessage: this.phase === 'ended' ? this.quiz.closingMessage : '',
         total: this.questions.length,

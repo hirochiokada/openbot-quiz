@@ -2,6 +2,12 @@
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// logo da marca do quiz (vazio se não houver). size: '' | 'sm'. Logo transparente ganha faixa branca.
+function brandLogoHtml(theme, size = '', extra = '') {
+  if (!theme || !theme.logo) return '';
+  const cls = ['brand-logo', size, theme.logoBacking ? 'backed' : ''].filter(Boolean).join(' ');
+  return `<img class="${cls}" src="${esc(theme.logo)}" alt="Logo da empresa"${extra ? ` style="${extra}"` : ''}>`;
+}
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 const Auth = {
@@ -94,12 +100,18 @@ const QuizStore = {
   save(q) {
     q.updatedAt = new Date().toISOString();
     try { localStorage.setItem('quiz_q_' + q.id, JSON.stringify(q)); return true; }
-    catch (e) { toast('Espaço do navegador cheio. Use imagens menores ou exclua quizzes antigos (faça backup antes).', true); return false; }
+    catch (e) {
+      // o navegador guarda ~5 MB; o logo em base64 é a parte que mais pesa
+      toast(q.theme && q.theme.logo
+        ? 'Não foi possível salvar: o navegador está sem espaço e o logo ocupa parte dele. Troque por uma imagem menor ou remova o logo. Excluir quizzes antigos também libera espaço (faça backup antes).'
+        : 'Espaço do navegador cheio. Use imagens menores ou exclua quizzes antigos (faça backup antes).', true);
+      return false;
+    }
   },
   remove(id) { localStorage.removeItem('quiz_q_' + id); },
   create(data = {}) {
     const q = {
-      id: uid(), title: 'Novo quiz', description: '', coverImage: null, openingMessage: '', closingMessage: '',
+      id: uid(), title: 'Novo quiz', description: '', coverImage: null, theme: { background: null, logo: null, logoBacking: false }, openingMessage: '', closingMessage: '',
       settings: { speedScoring: true, showCorrectAnswer: true, rankingMode: 'during', rankingSize: 5, showPersonalScore: true, shuffleQuestions: false, shuffleOptions: false },
       questions: [], createdAt: new Date().toISOString(), ...data,
     };

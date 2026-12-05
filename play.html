@@ -14,6 +14,7 @@
 <div id="pvAnnounce" class="sr-only" role="status" aria-live="polite"></div>
 
 <script src="/socket.io/socket.io.js"></script>
+<script src="/js/theme.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/play-ui.js"></script>
 <script>
@@ -47,8 +48,10 @@ async function screenName(err) {
     if (!r.ok) throw new Error((await r.json()).error);
     info = await r.json();
   } catch (e) { return screenCode(e.message || 'Sala não encontrada.'); }
+  Theme.applyTheme(document.documentElement, info.theme);
   if (info.phase === 'ended') return message('🏁', 'Este quiz já foi encerrado.', 'Obrigado pelo interesse!');
   root.innerHTML = `<div class="pv-main"><div class="pv-card pv-center">
+    ${brandLogoHtml(info.theme, '', 'margin:0 auto 1rem')}
     ${info.coverImage ? `<img class="pv-cover" src="${esc(info.coverImage)}" alt="">` : ''}
     <div class="muted small">Sala ${esc(info.code)}</div>
     <h1>${esc(info.title)}</h1>

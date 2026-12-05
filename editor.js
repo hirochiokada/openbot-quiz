@@ -57,6 +57,83 @@ function imageField(url, onChange, label = 'Adicionar imagem') {
   return wrap;
 }
 
+// ---------- identidade visual: cor de fundo e logo (cores e logo são salvos no quiz)
+const PREVIEW_DEFAULT = 'linear-gradient(160deg,#2a1a8f 0%,#5b3df5 55%,#8e4ec6 100%)';
+function updateBrandPreview() {
+  const prev = $('#brandPreview');
+  Theme.applyTheme(prev, quiz.theme);
+  $('#brandPreviewLogo').innerHTML = brandLogoHtml(quiz.theme, 'sm');
+}
+function renderBrand() {
+  const cur = quiz.theme.background || '';
+  $('#presets').innerHTML = Theme.PRESETS.map(p => {
+    const val = p.hex || '';
+    return `<button type="button" class="swatch" data-bg="${val}" title="${esc(p.name)}" aria-label="${esc(p.name)}" aria-pressed="${cur === val}" style="background:${p.hex || PREVIEW_DEFAULT}"></button>`;
+  }).join('');
+  $('#bgColor').value = cur || '#3b25b8';
+  if (document.activeElement !== $('#bgHex')) $('#bgHex').value = cur;
+  updateBrandPreview();
+}
+function setBg(hex) {
+  quiz.theme.background = hex || null;
+  $('#bgError').textContent = '';
+  renderBrand();
+  markDirty();
+}
+function logoField() {
+  const slot = $('#logoSlot');
+  const wrap = document.createElement('div');
+  wrap.className = 'img-drop';
+  const draw = () => {
+    const t = quiz.theme;
+    wrap.innerHTML = t.logo
+      ? `<div style="display:inline-grid;place-items:center;padding:.6rem 1rem;border-radius:10px;background:${t.background || '#3b25b8'}">${brandLogoHtml(t, '', 'max-height:72px;max-width:220px;display:block')}</div>
+         <div class="row" style="justify-content:center;margin-top:.5rem"><label class="btn small" style="margin:0">Trocar<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="small ghost danger" data-rm>Remover</button></div>`
+      : `<label class="btn small" style="margin:0">🏷 Enviar logo<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label><div class="small" style="margin-top:.3rem">PNG, JPG ou WebP até 500 KB. Logo transparente ganha fundo branco atrás.</div>`;
+  };
+  const set = async file => {
+    wrap.style.opacity = .5;
+    try {
+      const r = await LogoClient.prepareLogoFile(file);
+      if (r) { quiz.theme.logo = r.dataUrl; quiz.theme.logoBacking = r.logoBacking; markDirty(); }
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      wrap.style.opacity = 1;
+      draw();
+      updateBrandPreview();
+    }
+  };
+  wrap.addEventListener('change', e => { if (e.target.files && e.target.files[0]) set(e.target.files[0]); });
+  wrap.addEventListener('click', e => {
+    if (e.target.closest('[data-rm]')) {
+      quiz.theme.logo = null; quiz.theme.logoBacking = false;
+      markDirty(); draw(); updateBrandPreview();
+    }
+  });
+  wrap.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+  wrap.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) set(e.dataTransfer.files[0]); });
+  draw();
+  slot.innerHTML = '';
+  slot.appendChild(wrap);
+}
+function brandControls() {
+  $('#presets').addEventListener('click', e => {
+    const b = e.target.closest('[data-bg]');
+    if (b) setBg(b.dataset.bg || null);
+  });
+  $('#bgColor').addEventListener('input', e => setBg(e.target.value));
+  $('#bgHex').addEventListener('input', e => {
+    const v = e.target.value.trim();
+    if (!v) { setBg(null); return; }
+    const hex = Theme.normalizeHex(v);
+    if (hex) setBg(hex);
+    else $('#bgError').textContent = 'Código inválido. Use #rrggbb, por exemplo #0b2545.';
+  });
+  renderBrand();
+  logoField();
+}
+
 // ---------- perguntas
 function newQuestion() {
   const prev = quiz.questions[quiz.questions.length - 1];
@@ -257,6 +334,9 @@ async function init() {
   const syncRankingSize = () => { $('#rankingSize').disabled = quiz.settings.rankingMode === 'never'; };
   syncRankingSize();
   $('#cover').appendChild(imageField(quiz.coverImage, u => { quiz.coverImage = u; markDirty(); }, 'Adicionar capa'));
+  // quizzes antigos não têm tema: começam no visual padrão
+  quiz.theme = Object.assign({ background: null, logo: null, logoBacking: false }, quiz.theme || {});
+  brandControls();
   $('#previewBtn').href = '/admin/preview/' + quizId;
   $('#previewBtn').addEventListener('click', () => { if (dirty) save(); });
   showErrors(quiz.errors || []);

@@ -134,3 +134,11 @@ button:focus-visible, .btn:focus-visible, a:focus-visible { outline: 3px solid v
   .container { padding: 1rem .9rem 5rem; }
   .q-body { padding: .8rem; }
 }
+
+/* ---------- identidade visual do quiz (cor de fundo e logo) */
+.swatch { width: 34px; height: 34px; min-width: 34px; border-radius: 50%; padding: 0; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--brand); }
+.brand-logo { display: block; max-height: 64px; max-width: 60%; width: auto; height: auto; object-fit: contain; }
+.brand-logo.sm { max-height: 40px; max-width: 45%; }
+/* logo transparente ganha uma faixa branca atrás para não sumir na cor do fundo */
+.brand-logo.backed { background: #fff; padding: .3rem .5rem; border-radius: 8px; box-sizing: content-box; }

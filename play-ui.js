@@ -10,6 +10,7 @@ function createPlayUI(root, { onAnswer }) {
   let lastKey = '';
 
   const top = v => `<div class="pv-top">
+      ${brandLogoHtml(v.quiz.theme, 'sm')}
       <span class="pv-pill">${esc(v.quiz.title)}</span>
       <span class="pv-pill">${esc(v.me.name)}${v.me.score != null ? ` · ${v.me.score} pts` : ''}</span>
     </div>`;
@@ -78,6 +79,8 @@ function createPlayUI(root, { onAnswer }) {
   // chamado quando chega um novo estado do servidor
   function render(v) {
     view = v;
+    // cor do organizador: na página real vale a tela toda; na prévia, só o celular simulado
+    Theme.applyTheme(root.closest('.phone') || document.documentElement, v.quiz.theme);
     const q = v.question;
     if (q && v.phase === 'question') {
       if (selQ !== q.index) { selQ = q.index; selected = []; sending = false; }

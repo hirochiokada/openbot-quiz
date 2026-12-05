@@ -1,16 +1,17 @@
 'use strict';
-// Cores da marca do quiz: validação de hex, contraste WCAG e escolha do texto (claro ou escuro).
-// Arquivo sem dependências: roda no servidor (Node) e no navegador (window.Theme).
+// Cores da marca do quiz: validação de hex, contraste WCAG, escolha do texto (claro ou escuro)
+// e aplicação do tema como variáveis CSS. Sem dependências: roda no servidor (Node) e no
+// navegador (window.Theme).
 
 (function (root) {
-  // 6 cores prontas. O "roxo" é a cor atual do visual padrão (background null = visual atual).
+  // 6 opções de cor. Padrão (hex null) = visual atual do Quiz ao Vivo (roxo).
   const PRESETS = [
-    { id: 'roxo', name: 'Roxo', hex: '#3b25b8' },
-    { id: 'azul', name: 'Azul', hex: '#1d4ed8' },
-    { id: 'verde', name: 'Verde', hex: '#047857' },
-    { id: 'laranja', name: 'Laranja', hex: '#c2410c' },
-    { id: 'vermelho', name: 'Vermelho', hex: '#b91c1c' },
-    { id: 'grafite', name: 'Grafite', hex: '#1f2937' },
+    { id: 'padrao', name: 'Padrão (roxo)', hex: null },
+    { id: 'azul-marinho', name: 'Azul-marinho', hex: '#0b2545' },
+    { id: 'verde-floresta', name: 'Verde-floresta', hex: '#0f3d2e' },
+    { id: 'grafite', name: 'Grafite', hex: '#1f2328' },
+    { id: 'vinho', name: 'Vinho', hex: '#4a0e2e' },
+    { id: 'azul-petroleo', name: 'Azul-petróleo', hex: '#0e4f5c' },
   ];
 
   const MIN_CONTRAST = 4.5; // WCAG AA, texto normal
@@ -49,9 +50,7 @@
   function contrastRatio(a, b) {
     const la = luminance(a);
     const lb = luminance(b);
-    const hi = Math.max(la, lb);
-    const lo = Math.min(la, lb);
-    return (hi + 0.05) / (lo + 0.05);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   }
 
   // escolhe o texto com maior contraste sobre o fundo
@@ -64,7 +63,22 @@
     return best;
   }
 
-  const api = { PRESETS, MIN_CONTRAST, TEXT_CANDIDATES, normalizeHex, luminance, contrastRatio, readableTextColor };
+  // Aplica o tema como variáveis CSS no elemento. Sem cor de fundo, remove as variáveis
+  // e a página usa o visual padrão. Devolve { color, ratio } ou null.
+  function applyTheme(el, theme) {
+    const bg = theme && normalizeHex(theme.background);
+    if (!bg) {
+      ['--stage-bg', '--stage-ink', '--overlay'].forEach(p => el.style.removeProperty(p));
+      return null;
+    }
+    const best = readableTextColor(bg);
+    el.style.setProperty('--stage-bg', bg);
+    el.style.setProperty('--stage-ink', best.color);
+    el.style.setProperty('--overlay', best.color === '#ffffff' ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)');
+    return best;
+  }
+
+  const api = { PRESETS, MIN_CONTRAST, TEXT_CANDIDATES, normalizeHex, luminance, contrastRatio, readableTextColor, applyTheme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Theme = api;
 })(typeof self !== 'undefined' ? self : this);

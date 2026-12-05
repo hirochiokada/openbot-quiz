@@ -48,6 +48,35 @@
     </section>
   </div>
 
+  <section class="card" style="margin-top:1rem" aria-labelledby="brandTitle">
+    <h2 id="brandTitle">Identidade visual</h2>
+    <p class="muted small" style="margin-top:-.4rem">Cor de fundo e logo aparecem na tela do apresentador, na entrada e no celular dos participantes. O texto muda sozinho para continuar legível.</p>
+    <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start">
+      <div class="field">
+        <label id="bgLabel">Cor de fundo</label>
+        <div class="row" id="presets" role="group" aria-labelledby="bgLabel" style="gap:.45rem"></div>
+        <div class="row" style="margin-top:.7rem;gap:.6rem;flex-wrap:wrap">
+          <input type="color" id="bgColor" aria-label="Escolher cor de fundo" style="width:52px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff">
+          <label for="bgHex" class="small">Código da cor</label>
+          <input type="text" id="bgHex" maxlength="7" placeholder="#0b2545" aria-describedby="bgError" style="width:140px">
+        </div>
+        <p class="small" id="bgError" role="alert" style="color:var(--bad);min-height:1.2em;margin:.3rem 0 0"></p>
+      </div>
+      <div class="field">
+        <label>Logo da empresa (opcional)</label>
+        <div id="logoSlot"></div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:.8rem">
+      <label>Prévia</label>
+      <div id="brandPreview" style="border-radius:12px;padding:1rem;max-width:420px;background:var(--stage-bg, linear-gradient(160deg,#2a1a8f 0%,#5b3df5 55%,#8e4ec6 100%));color:var(--stage-ink, #fff)">
+        <div id="brandPreviewLogo"></div>
+        <div style="font-weight:800;font-size:1.1rem;margin-top:.5rem">Exemplo de pergunta</div>
+        <div class="small" style="opacity:.9">Assim o texto aparece sobre a cor escolhida.</div>
+      </div>
+    </div>
+  </section>
+
   <div class="section-title"><h2>Perguntas <span id="qCount" class="muted" style="font-weight:500"></span></h2>
     <span class="muted small">Arraste pelo ⠿ para reordenar</span></div>
   <div id="questions"></div>
@@ -61,6 +90,9 @@
   <button id="startBtn" class="primary">▶ Iniciar sessão</button>
 </div></div>
 
+<script src="/js/theme.js"></script>
+<script src="/js/logo.js"></script>
+<script src="/js/logo-client.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/editor.js"></script>
 </body>

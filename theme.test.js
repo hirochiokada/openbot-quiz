@@ -21,11 +21,42 @@ test('contraste: preto sobre branco dá 21:1', () => {
   assert.ok(Math.abs(Theme.contrastRatio('#000000', '#ffffff') - 21) < 1e-9);
 });
 
-test('texto automático: as 6 cores prontas passam de 4,5:1', () => {
-  for (const p of Theme.PRESETS) {
+test('cores prontas: são 6 (padrão + 5 cores) e as cores passam de 4,5:1', () => {
+  assert.strictEqual(Theme.PRESETS.length, 6);
+  assert.strictEqual(Theme.PRESETS.filter(p => p.hex === null).length, 1); // só o padrão roxo
+  for (const p of Theme.PRESETS.filter(p => p.hex)) {
+    assert.strictEqual(Theme.normalizeHex(p.hex), p.hex, `${p.name} precisa estar em minúsculo`);
     const best = Theme.readableTextColor(p.hex);
     assert.ok(best.ratio >= 4.5, `${p.name} (${p.hex}) deu ${best.ratio.toFixed(2)}:1`);
   }
+});
+
+// elemento falso: guarda as variáveis CSS que o applyTheme define
+function fakeEl() {
+  const vars = {};
+  return {
+    vars,
+    style: {
+      setProperty: (k, v) => { vars[k] = v; },
+      removeProperty: k => { delete vars[k]; },
+    },
+  };
+}
+
+test('applyTheme: fundo escolhido define cor de fundo e texto automático', () => {
+  const el = fakeEl();
+  const best = Theme.applyTheme(el, { background: '#FFFF00' });
+  assert.strictEqual(el.vars['--stage-bg'], '#FFFF00'.toLowerCase());
+  assert.notStrictEqual(el.vars['--stage-ink'], '#ffffff'); // amarelo pede texto escuro
+  assert.ok(best.ratio >= 4.5);
+});
+
+test('applyTheme: sem fundo remove as variáveis (visual padrão)', () => {
+  const el = fakeEl();
+  Theme.applyTheme(el, { background: '#0b2545' });
+  Theme.applyTheme(el, { background: null });
+  assert.deepStrictEqual(el.vars, {});
+  assert.strictEqual(Theme.applyTheme(el, undefined), null);
 });
 
 test('texto automático: fundo claro recebe texto escuro e fundo escuro recebe texto claro', () => {

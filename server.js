@@ -146,7 +146,7 @@ app.get('/api/sessions/:code/info', (req, res) => {
     codeLimiter.fail(req.ip);
     return res.status(404).json({ error: 'Sala não encontrada. Confira o código.' });
   }
-  res.json({ code: s.code, title: s.quiz.title, coverImage: s.quiz.coverImage, phase: s.phase, locked: s.locked, joinUrl: joinUrl(req, s.code) });
+  res.json({ code: s.code, title: s.quiz.title, coverImage: s.quiz.coverImage, theme: s.themeView(), phase: s.phase, locked: s.locked, joinUrl: joinUrl(req, s.code) });
 });
 app.get('/api/sessions/:code/qr.svg', async (req, res) => {
   const s = sessions.get(req.params.code);
@@ -168,6 +168,7 @@ const page = f => (req, res) => res.sendFile(path.join(pub, f));
 const STATIC = {
   '/css/app.css': 'app.css', '/css/play.css': 'play.css',
   '/js/common.js': 'common.js', '/js/play-ui.js': 'play-ui.js', '/js/editor.js': 'editor.js', '/js/host.js': 'host.js',
+  '/js/theme.js': 'theme.js', '/js/logo.js': 'logo.js', '/js/logo-client.js': 'logo-client.js',
   '/exemplo.json': 'exemplo.json',
 };
 for (const [url, file] of Object.entries(STATIC)) {

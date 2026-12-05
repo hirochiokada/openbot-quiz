@@ -55,11 +55,12 @@ function announcePhase() {
 function draw() {
   document.title = `${S.quiz.title} · ${code}`;
   announcePhase();
+  Theme.applyTheme(document.documentElement, S.quiz.theme);
   $('#pausedBanner').classList.toggle('hidden', !(S.phase === 'question' && S.paused));
   renderControls();
   renderDrawer();
   let html = '';
-  const top = `<div class="s-top"><span class="pill">Sala <b style="letter-spacing:.1em">${esc(code)}</b></span>${S.question && S.phase !== 'ended' ? `<span class="pill">Pergunta ${S.question.index + 1}/${S.question.total}</span>` : ''}
+  const top = `<div class="s-top">${brandLogoHtml(S.quiz.theme, 'sm')}<span class="pill">Sala<b style="letter-spacing:.1em">${esc(code)}</b></span>${S.question && S.phase !== 'ended' ? `<span class="pill">Pergunta ${S.question.index + 1}/${S.question.total}</span>` : ''}
     <span class="grow"></span><span class="pill">👥 ${S.connected}</span></div>`;
 
   if (S.phase === 'lobby') {
@@ -67,6 +68,7 @@ function draw() {
       <div><div class="qrbox"><img src="/api/sessions/${code}/qr.svg" alt="QR Code para entrar"></div>
         <div class="joininfo"><div class="url" id="joinUrl"></div><div class="small" style="opacity:.75;margin-top:.6rem">ou acesse <b>${esc(location.host)}/join</b> e digite</div><div class="bigcode">${esc(code)}</div></div></div>
       <div>
+        ${brandLogoHtml(S.quiz.theme, '', 'margin-bottom:1.2rem')}
         <h1 class="title">${esc(S.quiz.title)}</h1>
         ${S.quiz.openingMessage ? `<div class="msg" style="margin-top:1.2rem">${esc(S.quiz.openingMessage)}</div>` : S.quiz.description ? `<div class="msg" style="margin-top:1.2rem">${esc(S.quiz.description)}</div>` : ''}
         <div class="count">👥 ${S.total} participante${S.total === 1 ? '' : 's'} ${S.locked ? '<span class="badge warn">entradas bloqueadas</span>' : ''}</div>
