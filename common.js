@@ -146,6 +146,13 @@ async function downloadPost(path, body, fallbackName) {
   const name = (/filename="?([^";]+)"?/.exec(res.headers.get('content-disposition') || '') || [])[1] || fallbackName;
   downloadBlob(await res.blob(), name);
 }
+// baixa um arquivo gerado pelo servidor a partir de um GET autenticado (token no cabeçalho, nunca na URL)
+async function downloadGet(path, fallbackName) {
+  const res = await fetch(path, { headers: { authorization: 'Bearer ' + Auth.token } });
+  if (!res.ok) { toast('Não foi possível gerar o arquivo.', true); return; }
+  const name = (/filename="?([^";]+)"?/.exec(res.headers.get('content-disposition') || '') || [])[1] || fallbackName;
+  downloadBlob(await res.blob(), name);
+}
 function downloadBlob(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;

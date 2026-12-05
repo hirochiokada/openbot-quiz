@@ -12,6 +12,7 @@ const { nanoid } = require('nanoid');
 
 const { normalizeQuiz, validateForLive } = require('./quiz');
 const { SessionManager } = require('./session');
+const { AttemptLimiter } = require('./limiter');
 const { toCsv, toXlsx, fileName } = require('./export');
 
 const PORT = Number(process.env.PORT || 3000);
@@ -23,8 +24,25 @@ if (!ADMIN_PASSWORD || ADMIN_PASSWORD === 'admin') {
 }
 const PUBLIC_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
 
+// Quantos proxies à frente do servidor (Render, Nginx = 1). Com 0, ignora X-Forwarded-For.
+// Confiar em tudo (true) deixaria o cliente forjar o IP e burlar o limite de tentativas.
+const TRUST_PROXY_HOPS = Number(process.env.TRUST_PROXY ?? 1);
+const clientIpFromSocket = socket => {
+  const xff = socket.handshake.headers['x-forwarded-for'];
+  if (TRUST_PROXY_HOPS > 0 && xff) return String(xff).split(',').map(s => s.trim()).slice(-TRUST_PROXY_HOPS)[0];
+  return socket.handshake.address;
+};
+
 const app = express();
-app.set('trust proxy', true);
+app.set('trust proxy', TRUST_PROXY_HOPS > 0 ? TRUST_PROXY_HOPS : false);
+
+// Limites de tentativas falhas (valores também documentados no README)
+const LOGIN_LIMIT = { max: 5, windowMs: 15 * 60e3, blockMs: 15 * 60e3 };   // 5 senhas erradas → 15 min
+const CODE_LIMIT = { max: 20, windowMs: 10 * 60e3, blockMs: 10 * 60e3 };   // 20 códigos de sala inválidos → 10 min
+const loginLimiter = new AttemptLimiter(LOGIN_LIMIT);
+const codeLimiter = new AttemptLimiter(CODE_LIMIT);
+setInterval(() => { loginLimiter.prune(); codeLimiter.prune(); }, 60e3).unref();
+const tooMany = secs => `Muitas tentativas. Tente de novo em ${Math.ceil(secs / 60)} min.`;
 app.disable('x-powered-by');
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -49,9 +67,10 @@ const safeEqual = (a, b) => {
   const hb = crypto.createHash('sha256').update(String(b)).digest();
   return crypto.timingSafeEqual(ha, hb);
 };
+// o token vai só no cabeçalho Authorization (nunca na URL, para não vazar em logs ou histórico)
 function requireAdmin(req, res, next) {
   const h = req.get('authorization') || '';
-  const t = h.startsWith('Bearer ') ? h.slice(7) : req.query.t;
+  const t = h.startsWith('Bearer ') ? h.slice(7) : '';
   if (!checkToken(t)) return res.status(401).json({ error: 'Faça login novamente.' });
   next();
 }
@@ -60,9 +79,14 @@ const smallJson = express.json({ limit: '100kb' });
 const bigJson = express.json({ limit: '25mb' }); // quizzes com imagens embutidas
 
 app.post('/api/login', smallJson, (req, res) => {
+  const ip = req.ip;
+  const wait = loginLimiter.retryAfter(ip);
+  if (wait) return res.status(429).set('Retry-After', String(wait)).json({ error: tooMany(wait) });
   if (!safeEqual(req.body && req.body.password || '', ADMIN_PASSWORD)) {
+    loginLimiter.fail(ip);
     return setTimeout(() => res.status(401).json({ error: 'Senha incorreta.' }), 400);
   }
+  loginLimiter.reset(ip);
   const t = nanoid(32);
   adminTokens.set(t, Date.now() + TOKEN_TTL);
   res.json({ token: t });
@@ -115,8 +139,13 @@ app.post('/api/export.:fmt', requireAdmin, bigJson, async (req, res) => {
 // público: usado pela tela de entrada, pelo QR Code e pelas imagens
 const joinUrl = (req, code) => `${PUBLIC_URL || `${req.protocol}://${req.get('host')}`}/j/${code}`;
 app.get('/api/sessions/:code/info', (req, res) => {
+  const wait = codeLimiter.retryAfter(req.ip);
+  if (wait) return res.status(429).set('Retry-After', String(wait)).json({ error: tooMany(wait) });
   const s = sessions.get(req.params.code);
-  if (!s) return res.status(404).json({ error: 'Sala não encontrada. Confira o código.' });
+  if (!s) {
+    codeLimiter.fail(req.ip);
+    return res.status(404).json({ error: 'Sala não encontrada. Confira o código.' });
+  }
   res.json({ code: s.code, title: s.quiz.title, coverImage: s.quiz.coverImage, phase: s.phase, locked: s.locked, joinUrl: joinUrl(req, s.code) });
 });
 app.get('/api/sessions/:code/qr.svg', async (req, res) => {
@@ -179,8 +208,14 @@ io.on('connection', socket => {
 
   socket.on('join', ({ code, name, token } = {}, ack) => {
     if (typeof ack !== 'function') return;
+    const ip = clientIpFromSocket(socket);
+    const wait = codeLimiter.retryAfter(ip);
+    if (wait) return ack({ error: tooMany(wait), blocked: true });
     const s = sessions.get(code);
-    if (!s) return ack({ error: 'Sala não encontrada. Confira o código.', notFound: true });
+    if (!s) {
+      codeLimiter.fail(ip);
+      return ack({ error: 'Sala não encontrada. Confira o código.', notFound: true });
+    }
     if (socket.data.pid && socket.data.code === s.code) return ack({ error: 'Já conectado.' });
     ack(s.join(socket, { name, token }));
   });

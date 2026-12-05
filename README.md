@@ -28,6 +28,16 @@ Todo o código do servidor e do front-end fica na **raiz** do projeto: `server.j
 | `PUBLIC_URL` | (endereço acessado) | URL pública usada no QR Code, ex.: `https://quiz.suaempresa.com.br` |
 | `PORT` | `3000` | Porta HTTP |
 | `MAX_PARTICIPANTS` | `250` | Limite por sessão |
+| `TRUST_PROXY` | `1` | Quantos proxies ficam à frente do servidor (Render e Nginx: `1`). Use `0` se o app for acessado direto. Assim o limite de tentativas usa o IP real do cliente. |
+
+## Limites de tentativas
+
+| Onde | Limite | Bloqueio |
+|---|---|---|
+| Login do administrador (`/api/login`) | 5 senhas erradas em 15 min | 15 min (resposta 429 com `Retry-After`) |
+| Código de sala (`/api/sessions/:code/info` e entrada pelo socket) | 20 códigos inválidos em 10 min | 10 min. Enquanto bloqueado, nem o código certo é aceito |
+
+Os contadores ficam na memória do servidor por IP. Um reinício zera os bloqueios.
 
 ## Publicação
 
@@ -73,7 +83,7 @@ npm test                                        # regras de pontuação, valida�
 npm run loadtest -- http://localhost:3000 250 senha   # 250 participantes simulados
 ```
 
-Resultado do teste de carga com 250 clientes: entradas em p95 = 2 ms; respostas em p99 = 3 ms; 1.250/1.250 respostas registradas; 0 erros.
+O teste de carga da 2.0.0 (500 participantes) está na seção "Carga" abaixo.
 
 ## Reconexão
 

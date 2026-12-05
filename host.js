@@ -122,8 +122,7 @@ function renderControls() {
   } else if (S.phase === 'leaderboard') {
     b.push(`<button class="primary" data-a="next">${last ? 'Resultado final →' : 'Próxima pergunta →'}</button>`);
   } else if (S.phase === 'ended') {
-    const t = encodeURIComponent(Auth.token);
-    b.push(`<a class="btn small" href="/api/export/${code}.xlsx?t=${t}">⬇ Excel</a>`, `<a class="btn small" href="/api/export/${code}.csv?t=${t}">⬇ CSV</a>`);
+    b.push('<button class="btn small" data-export="xlsx">⬇ Excel</button>', '<button class="btn small" data-export="csv">⬇ CSV</button>');
     b.push('<button class="small" data-a="restart">↻ Reiniciar sessão</button>');
   }
   if (S.phase !== 'ended' && S.phase !== 'lobby') b.unshift('<button class="small" data-a="end" style="opacity:.8">■ Encerrar quiz</button>');
@@ -146,6 +145,8 @@ document.addEventListener('click', async e => {
     await act(action, action === 'lock' ? { locked: !S.locked } : undefined);
     a.disabled = false;
   }
+  const ex = e.target.closest('[data-export]');
+  if (ex) return downloadGet(`/api/export/${S.code}.${ex.dataset.export}`, `resultado-${S.code}.${ex.dataset.export}`);
   if (e.target.closest('[data-gab]')) { showGab = !showGab; renderControls(); }
   const k = e.target.closest('[data-kick]');
   if (k) {
