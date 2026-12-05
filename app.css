@@ -12,7 +12,7 @@
   --warn: #f5a524;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(20, 20, 50, .06), 0 6px 24px rgba(20, 20, 50, .06);
-  --o1: #e5484d; --o2: #2f6fec; --o3: #e9a100; --o4: #12a150; --o5: #8e4ec6; --o6: #e5662b;
+  --o1: #d93a41; --o2: #2f6fec; --o3: #e9a100; --o4: #12a150; --o5: #8e4ec6; --o6: #e5662b;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
@@ -116,9 +116,15 @@ table.list th { color: var(--muted); font-weight: 600; font-size: .8rem; text-tr
 #toast.show { opacity: 1; }
 #toast.bad { background: var(--bad); }
 
-/* ---------- cores das alternativas */
+/* ---------- cores das alternativas (texto escuro nas cores claras, para contraste mínimo 4,5:1) */
 .o1, .o1:hover { background: var(--o1); } .o2, .o2:hover { background: var(--o2); } .o3, .o3:hover { background: var(--o3); }
 .o4, .o4:hover { background: var(--o4); } .o5, .o5:hover { background: var(--o5); } .o6, .o6:hover { background: var(--o6); }
+.o3, .o4, .o6 { color: var(--ink); }
+.o1, .o2, .o5 { color: #fff; }
+
+/* ---------- acessibilidade */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+button:focus-visible, .btn:focus-visible, a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
 /* ---------- modal */
 .modal-bg { position: fixed; inset: 0; background: rgba(15, 15, 35, .5); display: grid; place-items: center; z-index: 50; padding: 1rem; }

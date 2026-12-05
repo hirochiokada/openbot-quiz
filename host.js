@@ -34,9 +34,27 @@ const act = (action, payload) => new Promise(res => socket.emit('host:action', {
   res(r);
 }));
 
+// ---------- aviso de fase para leitor de tela (região aria-live; só fala quando a fase muda)
+let annKey = '';
+function announcePhase() {
+  const el = $('#announce');
+  const q = S.question;
+  const key = S.phase + ':' + (q ? q.index : '');
+  if (!el || key === annKey) return;
+  annKey = key;
+  let msg = '';
+  if (S.phase === 'lobby') msg = 'Sala de espera. Aguardando participantes.';
+  else if (S.phase === 'question' && q) msg = `Pergunta ${q.index + 1} de ${q.total} aberta: ${q.text}`;
+  else if (S.phase === 'reveal') msg = 'Resposta revelada.';
+  else if (S.phase === 'leaderboard') msg = 'Classificação.';
+  else if (S.phase === 'ended') msg = 'Quiz encerrado.';
+  el.textContent = msg;
+}
+
 // ---------- desenho do palco
 function draw() {
   document.title = `${S.quiz.title} · ${code}`;
+  announcePhase();
   $('#pausedBanner').classList.toggle('hidden', !(S.phase === 'question' && S.paused));
   renderControls();
   renderDrawer();
@@ -52,7 +70,7 @@ function draw() {
         <h1 class="title">${esc(S.quiz.title)}</h1>
         ${S.quiz.openingMessage ? `<div class="msg" style="margin-top:1.2rem">${esc(S.quiz.openingMessage)}</div>` : S.quiz.description ? `<div class="msg" style="margin-top:1.2rem">${esc(S.quiz.description)}</div>` : ''}
         <div class="count">👥 ${S.total} participante${S.total === 1 ? '' : 's'} ${S.locked ? '<span class="badge warn">entradas bloqueadas</span>' : ''}</div>
-        <div class="names">${S.participants.map(p => `<span class="chip ${p.connected ? '' : 'off'} ${seenChips.has(p.id) ? '' : 'new'}">${esc(p.name)}<button data-kick="${p.id}" title="Remover">✕</button></span>`).join('') || '<span style="opacity:.7">Aguardando participantes… Aponte a câmera do celular para o QR Code.</span>'}</div>
+        <div class="names">${S.participants.map(p => `<span class="chip ${p.connected ? '' : 'off'} ${seenChips.has(p.id) ? '' : 'new'}">${esc(p.name)}<button data-kick="${p.id}" title="Remover" aria-label="Remover ${esc(p.name)}">✕</button></span>`).join('') || '<span style="opacity:.7">Aguardando participantes… Aponte a câmera do celular para o QR Code.</span>'}</div>
       </div></div>`;
   } else if (S.phase === 'question' || S.phase === 'reveal') {
     const q = S.question, rv = S.reveal;

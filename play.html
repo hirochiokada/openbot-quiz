@@ -11,6 +11,7 @@
 <body class="play">
 <div id="conn" class="conn hidden">Reconectando…</div>
 <div class="pv" id="root"></div>
+<div id="pvAnnounce" class="sr-only" role="status" aria-live="polite"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/common.js"></script>
@@ -28,8 +29,9 @@ let socket = null, ui = null, joined = false;
 function screenCode(err) {
   root.innerHTML = `<div class="pv-main"><div class="pv-card pv-center">
     <h1>Entrar no quiz</h1><p class="muted">Digite o código exibido na tela</p>
-    <form id="f"><input class="code-input" id="c" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO" required>
-    <p class="pv-err">${esc(err || '')}</p><button class="primary">Continuar</button></form></div></div>`;
+    <form id="f"><label class="pv-field-label" for="c">Código da sala</label>
+    <input class="code-input" id="c" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO" required aria-describedby="codeErr"${err ? ' aria-invalid="true"' : ''}>
+    <p class="pv-err" id="codeErr" role="alert">${esc(err || '')}</p><button class="primary">Continuar</button></form></div></div>`;
   $('#c').focus();
   $('#f').onsubmit = e => {
     e.preventDefault();
@@ -51,9 +53,11 @@ async function screenName(err) {
     <div class="muted small">Sala ${esc(info.code)}</div>
     <h1>${esc(info.title)}</h1>
     ${info.locked ? '<p class="pv-err">A entrada de novos participantes está bloqueada.</p>' : `
+    <!-- JURÍDICO: confirmar o texto do aviso antes da publicação (base legal, prazo de guarda, quem responde pelos dados). Texto de RH, não de contrato. -->
+    <div class="pv-notice" id="lgpdAviso"><b>Antes de entrar:</b> seu nome e as respostas que você der são usados só neste quiz, para montar a classificação do evento. Ao continuar, você concorda com esse uso. Dúvidas sobre seus dados: fale com o organizador do evento.</div>
     <form id="f"><label for="n" style="text-align:left">Seu nome</label>
-      <input id="n" type="text" maxlength="24" autocomplete="nickname" enterkeyhint="go" placeholder="Como quer aparecer no ranking?" required>
-      <p class="pv-err" id="err">${esc(err || '')}</p>
+      <input id="n" type="text" maxlength="24" autocomplete="nickname" enterkeyhint="go" placeholder="Como quer aparecer no ranking?" required aria-describedby="lgpdAviso err"${err ? ' aria-invalid="true"' : ''}>
+      <p class="pv-err" id="err" role="alert">${esc(err || '')}</p>
       <button class="primary" id="go">Entrar</button></form>`}
   </div></div>`;
   const f = $('#f');
