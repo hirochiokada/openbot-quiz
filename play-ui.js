@@ -53,6 +53,28 @@ function createPlayUI(root, { onAnswer }) {
     return '';
   }
 
+  // texto para leitor de tela: só fala quando a fase muda (o cronômetro não é anunciado)
+  let annKey = '';
+  function say(msg) {
+    const el = document.getElementById('pvAnnounce');
+    if (el) el.textContent = msg;
+  }
+  function announcePhase(v) {
+    const q = v.question;
+    const key = v.phase + ':' + (q ? q.index : '');
+    if (key === annKey) return;
+    annKey = key;
+    let msg = '';
+    if (v.phase === 'lobby') msg = 'Você entrou no quiz. Aguarde o apresentador iniciar.';
+    else if (v.phase === 'question' && q) msg = `Pergunta ${q.index + 1} de ${q.total}: ${q.text}`;
+    else if (v.phase === 'reveal') {
+      const r = v.result || {};
+      msg = !r.answered ? 'Tempo esgotado. Você não respondeu.' : r.correct === true ? 'Resposta correta!' : r.correct === false ? 'Resposta incorreta.' : 'Resposta registrada.';
+    } else if (v.phase === 'leaderboard') msg = 'Classificação parcial.';
+    else if (v.phase === 'ended') msg = 'Fim do quiz.';
+    say(msg);
+  }
+
   // chamado quando chega um novo estado do servidor
   function render(v) {
     view = v;
@@ -61,6 +83,7 @@ function createPlayUI(root, { onAnswer }) {
       if (selQ !== q.index) { selQ = q.index; selected = []; sending = false; }
       endsAt = performance.now() + q.remainingMs;
     }
+    announcePhase(v);
     draw();
   }
 
@@ -162,7 +185,7 @@ function createPlayUI(root, { onAnswer }) {
       sending = true; lastKey = ''; draw();
       const res = await onAnswer(selected.slice());
       sending = false;
-      if (res && res.ok) { view = { ...view, myAnswer: selected.slice() }; lastKey = ''; draw(); }
+      if (res && res.ok) { view = { ...view, myAnswer: selected.slice() }; lastKey = ''; draw(); say('Resposta registrada.'); }
       else { lastKey = ''; draw(); const e = document.getElementById('pvErr'); if (e) e.textContent = (res && res.error) || 'Não foi possível enviar. Tente de novo.'; }
     };
   }

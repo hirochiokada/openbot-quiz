@@ -22,8 +22,9 @@
   .chip { background: rgba(255,255,255,.14); padding: .45rem .8rem; border-radius: 999px; font-weight: 700; display: inline-flex; gap: .4rem; align-items: center; }
   .chip.new { animation: pop .25s ease-out; }
   .chip.off { opacity: .45; }
-  .chip button { background: none; border: 0; color: #fff; padding: 0 .1rem; opacity: .0; font-size: .9rem; }
-  .chip:hover button { opacity: .8; }
+  .chip button { background: rgba(255,255,255,.16); border: 0; color: #fff; padding: .2rem .45rem; min-width: 32px; min-height: 32px; border-radius: 999px; font-size: .9rem; opacity: .9; }
+  .chip button:hover { opacity: 1; background: rgba(255,255,255,.3); }
+  .chip button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   @keyframes pop { from { transform: scale(.6); opacity: 0; } }
   .msg { background: rgba(255,255,255,.1); border-radius: 16px; padding: 1rem 1.2rem; font-size: clamp(1rem, 1.5vw, 1.3rem); white-space: pre-wrap; }
 
@@ -87,6 +88,7 @@
 <body>
 <div class="stage" id="stage"><div class="empty" style="color:#fff">Conectando…</div></div>
 <div id="pausedBanner" class="paused-banner hidden">⏸ Pausado</div>
+<div id="announce" class="sr-only" role="status" aria-live="polite"></div>
 
 <button class="showctl icon hidden" id="showCtl" title="Mostrar controles (H)">☰</button>
 <div class="controls" id="controls">

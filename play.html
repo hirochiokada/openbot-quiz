@@ -11,15 +11,13 @@
 <body class="play">
 <div id="conn" class="conn hidden">Reconectando…</div>
 <div class="pv" id="root"></div>
+<div id="pvAnnounce" class="sr-only" role="status" aria-live="polite"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/play-ui.js"></script>
 <script>
 const root = $('#root');
-// TEXTO PENDENTE DE REVISÃO JURÍDICA (LGPD). Não publicar sem aprovação do jurídico.
-// Só descreve o que o sistema faz hoje: nome e respostas, usados no quiz e no relatório do organizador.
-const LGPD_AVISO = 'Seu nome e suas respostas são usados só neste quiz e no relatório do organizador. Os dados ficam no servidor da empresa. Para tirar dúvidas ou pedir a exclusão dos seus dados, fale com o organizador do evento.';
 let code = (location.pathname.match(/^\/j\/([A-Za-z0-9]+)/) || [])[1];
 code = code ? code.toUpperCase() : null;
 const key = c => 'quiz_p_' + c;
@@ -31,8 +29,9 @@ let socket = null, ui = null, joined = false;
 function screenCode(err) {
   root.innerHTML = `<div class="pv-main"><div class="pv-card pv-center">
     <h1>Entrar no quiz</h1><p class="muted">Digite o código exibido na tela</p>
-    <form id="f"><input class="code-input" id="c" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO" required>
-    <p class="pv-err">${esc(err || '')}</p><button class="primary">Continuar</button></form></div></div>`;
+    <form id="f"><label class="pv-field-label" for="c">Código da sala</label>
+    <input class="code-input" id="c" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO" required aria-describedby="codeErr"${err ? ' aria-invalid="true"' : ''}>
+    <p class="pv-err" id="codeErr" role="alert">${esc(err || '')}</p><button class="primary">Continuar</button></form></div></div>`;
   $('#c').focus();
   $('#f').onsubmit = e => {
     e.preventDefault();
@@ -54,9 +53,11 @@ async function screenName(err) {
     <div class="muted small">Sala ${esc(info.code)}</div>
     <h1>${esc(info.title)}</h1>
     ${info.locked ? '<p class="pv-err">A entrada de novos participantes está bloqueada.</p>' : `
-    <form id="f"><p class="lgpd" id="lgpd">${esc(LGPD_AVISO)}</p><label for="n" style="text-align:left">Seu nome</label>
-      <input id="n" type="text" maxlength="24" autocomplete="nickname" enterkeyhint="go" placeholder="Como quer aparecer no ranking?" required>
-      <p class="pv-err" id="err">${esc(err || '')}</p>
+    <!-- JURÍDICO: confirmar o texto do aviso antes da publicação (base legal, prazo de guarda, quem responde pelos dados). Texto de RH, não de contrato. Fatos do sistema usados no texto: sessão só em memória durante o evento; resultado final guardado no navegador do apresentador. -->
+    <div class="pv-notice" id="lgpdAviso"><b>Antes de entrar:</b> seu nome e as respostas que você der são usados só neste quiz, para montar a classificação do evento. Durante o evento, ficam só na memória do servidor; o resultado final fica com o organizador. Ao continuar, você concorda com esse uso. Dúvidas sobre seus dados: fale com o organizador do evento.</div>
+    <form id="f"><label for="n" style="text-align:left">Seu nome</label>
+      <input id="n" type="text" maxlength="24" autocomplete="nickname" enterkeyhint="go" placeholder="Como quer aparecer no ranking?" required aria-describedby="lgpdAviso err"${err ? ' aria-invalid="true"' : ''}>
+      <p class="pv-err" id="err" role="alert">${esc(err || '')}</p>
       <button class="primary" id="go">Entrar</button></form>`}
   </div></div>`;
   const f = $('#f');
