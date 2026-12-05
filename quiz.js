@@ -1,6 +1,8 @@
 'use strict';
 // Normalização e validação dos quizzes vindos do editor.
 const { nanoid } = require('nanoid');
+const Theme = require('./theme');
+const Logo = require('./logo');
 
 const RANKING_MODES = ['during', 'end', 'never'];
 const RANKING_SIZES = [3, 5, 10, 20, 0]; // 0 = todos
@@ -19,6 +21,34 @@ const imgUrl = v => {
   return null;
 };
 
+// Tema da marca. Sem campos (quiz antigo) → fundo null = visual atual, sem logo.
+// Erros ficam em theme.errors e impedem iniciar a sessão (ver validateForLive).
+const LOGO_RE = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
+function normalizeTheme(t) {
+  const out = { background: null, logo: null, logoBacking: false, errors: [] };
+  if (!t || typeof t !== 'object') return out;
+  if (t.background != null && t.background !== '') {
+    const hex = Theme.normalizeHex(t.background);
+    if (hex) out.background = hex;
+    else out.errors.push('Cor de fundo inválida. Use um código como #3b25b8.');
+  }
+  if (t.logo) {
+    const m = typeof t.logo === 'string' ? LOGO_RE.exec(t.logo) : null;
+    if (!m) {
+      out.errors.push('Logo em formato inválido. Use PNG, JPG ou WebP.');
+    } else {
+      const r = Logo.validateLogo(new Uint8Array(Buffer.from(m[2], 'base64')));
+      if (r.ok) {
+        out.logo = `data:image/${r.type};base64,${Buffer.from(r.bytes).toString('base64')}`;
+        out.logoBacking = t.logoBacking === true;
+      } else {
+        out.errors.push('Logo: ' + r.error);
+      }
+    }
+  }
+  return out;
+}
+
 function normalizeQuiz(input, existing) {
   const now = new Date().toISOString();
   const s = input.settings || {};
@@ -29,6 +59,7 @@ function normalizeQuiz(input, existing) {
     coverImage: imgUrl(input.coverImage),
     openingMessage: str(input.openingMessage, 500),
     closingMessage: str(input.closingMessage, 500),
+    theme: normalizeTheme(input.theme),
     settings: {
       speedScoring: !!s.speedScoring,
       showCorrectAnswer: s.showCorrectAnswer !== false,
@@ -63,6 +94,7 @@ function validateForLive(quiz) {
   const errors = [];
   if (!quiz.title) errors.push('O quiz precisa de um título.');
   if (!quiz.questions.length) errors.push('Cadastre pelo menos uma pergunta.');
+  if (quiz.theme && quiz.theme.errors) errors.push(...quiz.theme.errors);
   quiz.questions.forEach((q, i) => {
     const n = `Pergunta ${i + 1}`;
     if (!q.text && !q.image) errors.push(`${n}: informe o texto ou uma imagem.`);
@@ -81,4 +113,4 @@ function duplicateQuiz(quiz) {
   return normalizeQuiz(copy, null);
 }
 
-module.exports = { normalizeQuiz, validateForLive, duplicateQuiz, RANKING_SIZES };
+module.exports = { normalizeQuiz, validateForLive, duplicateQuiz, normalizeTheme, RANKING_SIZES };

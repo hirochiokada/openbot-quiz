@@ -421,6 +421,7 @@ function extractImages(quiz, code) {
   const q = JSON.parse(JSON.stringify(quiz));
   q.coverImage = take(q.coverImage);
   q.questions.forEach(x => { x.image = take(x.image); });
+  if (q.theme && q.theme.logo) q.theme.logo = take(q.theme.logo);
   return { quiz: q, images };
 }
 
