@@ -16,6 +16,10 @@ ADMIN_PASSWORD=minhasenha npm start
 
 Para testar com celulares na mesma rede Wi-Fi, acesse pelo IP da máquina (ex.: `http://192.168.0.10:3000/admin`). Assim o QR Code aponta para um endereço que o celular alcança.
 
+## Estrutura do código (fonte da verdade)
+
+Todo o código do servidor e do front-end fica na **raiz** do projeto: `server.js`, `session.js`, `quiz.js`, `scoring.js`, `export.js` e os arquivos `.html`, `.js` e `.css`. Não há cópias em `src/` ou `public/`. Os testes ficam em `scoring.test.js`.
+
 ## Variáveis de ambiente
 
 | Variável | Padrão | Uso |
