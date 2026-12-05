@@ -17,6 +17,9 @@
 <script src="/js/play-ui.js"></script>
 <script>
 const root = $('#root');
+// TEXTO PENDENTE DE REVISÃO JURÍDICA (LGPD). Não publicar sem aprovação do jurídico.
+// Só descreve o que o sistema faz hoje: nome e respostas, usados no quiz e no relatório do organizador.
+const LGPD_AVISO = 'Seu nome e suas respostas são usados só neste quiz e no relatório do organizador. Os dados ficam no servidor da empresa. Para tirar dúvidas ou pedir a exclusão dos seus dados, fale com o organizador do evento.';
 let code = (location.pathname.match(/^\/j\/([A-Za-z0-9]+)/) || [])[1];
 code = code ? code.toUpperCase() : null;
 const key = c => 'quiz_p_' + c;
@@ -51,7 +54,7 @@ async function screenName(err) {
     <div class="muted small">Sala ${esc(info.code)}</div>
     <h1>${esc(info.title)}</h1>
     ${info.locked ? '<p class="pv-err">A entrada de novos participantes está bloqueada.</p>' : `
-    <form id="f"><label for="n" style="text-align:left">Seu nome</label>
+    <form id="f"><p class="lgpd" id="lgpd">${esc(LGPD_AVISO)}</p><label for="n" style="text-align:left">Seu nome</label>
       <input id="n" type="text" maxlength="24" autocomplete="nickname" enterkeyhint="go" placeholder="Como quer aparecer no ranking?" required>
       <p class="pv-err" id="err">${esc(err || '')}</p>
       <button class="primary" id="go">Entrar</button></form>`}
