@@ -194,6 +194,58 @@ test('capa: cor do texto sem fundo é ignorada, sem erro', () => {
   assert.deepStrictEqual(validateForLive(q), []);
 });
 
+// ---------- 3.0.1 (correção): pílulas translúcidas e aviso de 7:1
+test('pílula: cada cor de texto oferecida passa de 4,5:1 sobre a pílula real (não só sobre o fundo)', () => {
+  const samples = [...Theme.PRESETS.filter(p => p.hex).map(p => p.hex), '#d93a41', '#ff0000', '#e5662b', '#808080', '#f5d76e'];
+  for (let r = 0; r <= 255; r += 51) for (let g = 0; g <= 255; g += 51) for (let b = 0; b <= 255; b += 51) {
+    samples.push('#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join(''));
+  }
+  for (const bg of samples) {
+    for (const o of Theme.textOptions(bg)) {
+      const pill = Theme.pillFor(bg, o.color);
+      assert.ok(pill, `sem pílula legível para ${o.color} sobre ${bg}`);
+      assert.ok(pill.ratio >= 4.5, `pílula com ${o.color} sobre ${bg} deu ${pill.ratio.toFixed(2)}:1`);
+    }
+  }
+});
+
+test('pílula: vermelho #d93a41 e #ff0000 com texto preto passam na pílula (antes: 4,03:1 em #d93a41)', () => {
+  const d = Theme.pillFor('#d93a41', '#000000');
+  assert.ok(d.ratio >= 4.5, `#d93a41: ${d.ratio.toFixed(2)}:1`);
+  const r = Theme.pillFor('#ff0000', '#000000');
+  assert.ok(r.ratio >= 4.5, `#ff0000: ${r.ratio.toFixed(2)}:1`);
+});
+
+test('pílula: texto escuro usa camada clara; texto claro usa camada escura', () => {
+  assert.ok(Theme.pillFor('#ff0000', '#000000').css.startsWith('rgba(255, 255, 255'));
+  assert.ok(Theme.pillFor('#0b2545', '#ffffff').css.startsWith('rgba(0, 0, 0'));
+});
+
+test('aviso 7:1: vermelho puro com preto avisa (5,25:1); azul-petróleo com branco não avisa (9,16:1)', () => {
+  const red = Theme.coverContrast('#ff0000', '#000000');
+  assert.ok(Math.abs(red.text - 5.25) < 0.01);
+  assert.strictEqual(red.warn, true);
+  const teal = Theme.coverContrast('#0e4f5c', '#ffffff');
+  assert.ok(Math.abs(teal.text - 9.16) < 0.01);
+  assert.strictEqual(teal.warn, false);
+  assert.ok(Theme.COVER_TARGET === 7);
+});
+
+test('aviso 7:1: não bloqueia, só avisa (o mínimo de 4,5:1 continua sendo a regra de salvar)', () => {
+  const c = Theme.coverContrast('#d93a41', '#000000');
+  assert.strictEqual(c.warn, true);
+  assert.ok(Theme.textOptions('#d93a41').some(o => o.color === '#000000'), 'a opção continua oferecida');
+  const q = normalizeQuiz({ ...oldQuiz, theme: { background: '#d93a41', textColor: '#000000' } }, null);
+  assert.deepStrictEqual(validateForLive(q), []);
+});
+
+test('pílula: o tema aplicado põe a pílula real na variável --overlay', () => {
+  const el = fakeEl();
+  const best = Theme.applyTheme(el, { background: '#d93a41', textColor: '#000000' });
+  assert.strictEqual(best.color, '#000000');
+  assert.strictEqual(el.vars['--overlay'], Theme.pillFor('#d93a41', '#000000').css);
+});
+
 test('capa: com as três cores de texto, toda cor sólida tem ao menos uma opção (por isso a recusa só vale se a lista mudar)', () => {
   // o melhor entre branco e preto nunca fica abaixo de ~4,58:1
   let worst = Infinity;

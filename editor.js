@@ -73,9 +73,22 @@ function renderBrand() {
   $('#bgColor').value = cur || '#3b25b8';
   if (document.activeElement !== $('#bgHex')) $('#bgHex').value = cur;
   renderTextOptions();
+  updateTextWarning();
   updateBrandPreview();
 }
 const fmtRatio = r => r.toFixed(2).replace('.', ',') + ':1';
+// aviso amarelo na capa quando a leitura fica abaixo de 7:1 (não bloqueia; o mínimo de 4,5:1 é obrigatório)
+function updateTextWarning() {
+  const warn = $('#textWarn');
+  const bg = quiz.theme.background;
+  if (!bg || !Theme.textOptions(bg).length) { warn.hidden = true; warn.textContent = ''; return; }
+  const text = Theme.resolveTextColor(bg, quiz.theme.textColor).color;
+  const c = Theme.coverContrast(bg, text);
+  warn.hidden = !c.warn;
+  warn.textContent = c.warn
+    ? `Leitura fraca na capa: o texto tem ${fmtRatio(c.text)} sobre o fundo e ${fmtRatio(c.pill)} sobre as pílulas. A recomendação é 7:1 ou mais. Dá para salvar mesmo assim.`
+    : '';
+}
 // cor do texto da capa: só aparecem as cores que passam de 4,5:1 sobre o fundo escolhido
 function renderTextOptions() {
   const field = $('#textField');
@@ -160,6 +173,7 @@ function brandControls() {
   $('#textColor').addEventListener('change', e => {
     quiz.theme.textColor = e.target.value || null;
     markDirty();
+    updateTextWarning();
     updateBrandPreview();
   });
   renderBrand();

@@ -81,6 +81,40 @@
     return phase === 'lobby' ? theme : null;
   }
 
+  // Meta de leitura da capa (acima do mínimo de 4,5:1). Abaixo dela o editor mostra aviso, sem bloquear.
+  const COVER_TARGET = 7;
+
+  const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const hexOf = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+  // Pílula translúcida da capa, com a cor real que o texto vê. Texto escuro → camada clara;
+  // texto claro → camada escura. A opacidade sobe só o necessário para passar de 4,5:1.
+  // Devolve { color, ratio, css } ou null.
+  function pillFor(bgHex, textHex) {
+    const bg = normalizeHex(bgHex);
+    const text = normalizeHex(textHex);
+    if (!bg || !text) return null;
+    const dark = luminance(text) < 0.18;
+    const layer = dark ? 255 : 0;
+    const start = dark ? 8 : 14; // opacidade inicial em centésimos (a de antes)
+    const base = rgbOf(bg);
+    for (let step = start; step <= 95; step++) {
+      const a = step / 100;
+      const color = hexOf(base.map(v => v * (1 - a) + layer * a));
+      const ratio = contrastRatio(color, text);
+      if (ratio >= MIN_CONTRAST) return { color, ratio, css: `rgba(${layer}, ${layer}, ${layer}, ${a.toFixed(2)})` };
+    }
+    return null;
+  }
+
+  // contraste do texto da capa: sobre o fundo e sobre a pílula; o pior dos dois decide o aviso
+  function coverContrast(bgHex, textHex) {
+    const text = contrastRatio(bgHex, textHex);
+    const pill = pillFor(bgHex, textHex);
+    const pillRatio = pill ? pill.ratio : 0;
+    return { text, pill: pillRatio, min: Math.min(text, pillRatio), warn: Math.min(text, pillRatio) < COVER_TARGET };
+  }
+
   // Aplica o tema como variáveis CSS no elemento. Sem cor de fundo (ou sem opção de texto),
   // remove as variáveis e a página usa o visual padrão. Devolve { color, ratio } ou null.
   function applyTheme(el, theme) {
@@ -90,16 +124,17 @@
       ['--stage-bg', '--stage-ink', '--overlay'].forEach(p => el.style.removeProperty(p));
       return null;
     }
+    const pill = pillFor(bg, best.color);
     el.style.setProperty('--stage-bg', bg);
     el.style.setProperty('--stage-ink', best.color);
-    el.style.setProperty('--overlay', best.color === '#ffffff' ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)');
+    el.style.setProperty('--overlay', pill ? pill.css : 'rgba(0,0,0,.08)');
     return best;
   }
 
   // nomes das cores de texto, para o editor
   const TEXT_LABELS = { '#000000': 'Preto', '#ffffff': 'Branco', '#17172b': 'Escuro do tema' };
 
-  const api = { PRESETS, MIN_CONTRAST, TEXT_CANDIDATES, TEXT_LABELS, normalizeHex, luminance, contrastRatio, textOptions, readableTextColor, resolveTextColor, coverTheme, applyTheme };
+  const api = { PRESETS, MIN_CONTRAST, COVER_TARGET, TEXT_CANDIDATES, TEXT_LABELS, normalizeHex, luminance, contrastRatio, textOptions, readableTextColor, resolveTextColor, coverTheme, pillFor, coverContrast, applyTheme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Theme = api;
 })(typeof self !== 'undefined' ? self : this);
