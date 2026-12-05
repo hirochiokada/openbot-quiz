@@ -91,9 +91,10 @@ const pct = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s[Mat
     // fecha sozinha quando todos respondem (ou quando o tempo esgota)
     await waitFor(s => s.phase === 'reveal');
     console.log(`P${q + 1}: ${hostState.reveal.answered} respostas, ${hostState.reveal.correct} corretas, fechou em ${Date.now() - start} ms`);
-    await act('next'); // reveal -> leaderboard
+    await act('next'); // reveal -> leaderboard (na última pergunta o servidor encerra direto)
+    if (q === QUESTIONS - 1) break;
     await waitFor(s => s.phase === 'leaderboard');
-    await act('next'); // leaderboard -> próxima / fim
+    await act('next'); // leaderboard -> próxima
   }
   await waitFor(s => s.phase === 'ended');
   await sleep(500);

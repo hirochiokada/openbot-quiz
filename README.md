@@ -83,7 +83,26 @@ npm test                                        # regras de pontuação, valida�
 npm run loadtest -- http://localhost:3000 250 senha   # 250 participantes simulados
 ```
 
-O teste de carga da 2.0.0 (500 participantes) está na seção "Carga" abaixo.
+## Carga
+
+Teste com 500 participantes simulados (5 perguntas, respostas aleatórias). O servidor precisa de `MAX_PARTICIPANTS=500`, pois o padrão é 250:
+
+```bash
+MAX_PARTICIPANTS=500 ADMIN_PASSWORD=senha npm start
+npm run loadtest -- http://localhost:3000 500 senha
+```
+
+Resultado da 2.0.0 (2026-12-05, Windows 11, Node 22.23.5; servidor e clientes no mesmo computador, sem Wi-Fi real):
+
+| Medida | Valor |
+|---|---|
+| Entradas | 500 de 500 em 3,5 s; p95 = 2 ms; máx = 3 ms |
+| Respostas | 2.500 (500 × 5 perguntas); p95 = 2 ms; p99 = 2 ms; máx = 6 ms |
+| Fim do quiz | 500/500 clientes receberam o estado "encerrado" e a própria posição |
+| Exportação CSV | 500 linhas de participantes |
+| Erros | 0 |
+
+Meta provisória de 500 pessoas, até confirmar o porte real dos eventos. Ainda não foi testado com Wi-Fi do local nem com 1.000 pessoas.
 
 ## Reconexão
 
