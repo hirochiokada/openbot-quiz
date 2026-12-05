@@ -72,10 +72,37 @@ function renderBrand() {
   }).join('');
   $('#bgColor').value = cur || '#3b25b8';
   if (document.activeElement !== $('#bgHex')) $('#bgHex').value = cur;
+  renderTextOptions();
   updateBrandPreview();
 }
+const fmtRatio = r => r.toFixed(2).replace('.', ',') + ':1';
+// cor do texto da capa: só aparecem as cores que passam de 4,5:1 sobre o fundo escolhido
+function renderTextOptions() {
+  const field = $('#textField');
+  const sel = $('#textColor');
+  const bg = quiz.theme.background;
+  field.hidden = !bg;
+  if (!bg) return;
+  const opts = Theme.textOptions(bg);
+  if (!opts.length) { sel.innerHTML = ''; sel.disabled = true; $('#textHelp').textContent = ''; return; }
+  const auto = opts[0];
+  sel.disabled = false;
+  sel.innerHTML = `<option value="">Automático: ${Theme.TEXT_LABELS[auto.color]} (${fmtRatio(auto.ratio)})</option>` +
+    opts.map(o => `<option value="${o.color}">${Theme.TEXT_LABELS[o.color]} (${fmtRatio(o.ratio)})</option>`).join('');
+  const chosen = quiz.theme.textColor && opts.some(o => o.color === quiz.theme.textColor) ? quiz.theme.textColor : '';
+  sel.value = chosen;
+  $('#textHelp').textContent = 'Só aparecem cores que passam de 4,5:1 sobre o fundo. A cor vale na capa (sala de espera e entrada); o resto do quiz usa a cor padrão.';
+}
 function setBg(hex) {
+  if (hex && !Theme.textOptions(hex).length) {
+    // nenhuma cor de texto passa de 4,5:1 sobre esta cor: recusa e mantém a anterior
+    $('#bgError').textContent = 'Nenhuma cor de texto (preto, branco ou escuro do tema) passa de 4,5:1 sobre esta cor de fundo. Escolha outra cor.';
+    renderBrand();
+    return;
+  }
   quiz.theme.background = hex || null;
+  // se a cor do texto escolhida deixou de passar, volta para o automático
+  if (quiz.theme.textColor && !(hex && Theme.textOptions(hex).some(o => o.color === quiz.theme.textColor))) quiz.theme.textColor = null;
   $('#bgError').textContent = '';
   renderBrand();
   markDirty();
@@ -129,6 +156,11 @@ function brandControls() {
     const hex = Theme.normalizeHex(v);
     if (hex) setBg(hex);
     else $('#bgError').textContent = 'Código inválido. Use #rrggbb, por exemplo #0b2545.';
+  });
+  $('#textColor').addEventListener('change', e => {
+    quiz.theme.textColor = e.target.value || null;
+    markDirty();
+    updateBrandPreview();
   });
   renderBrand();
   logoField();
@@ -335,7 +367,7 @@ async function init() {
   syncRankingSize();
   $('#cover').appendChild(imageField(quiz.coverImage, u => { quiz.coverImage = u; markDirty(); }, 'Adicionar capa'));
   // quizzes antigos não têm tema: começam no visual padrão
-  quiz.theme = Object.assign({ background: null, logo: null, logoBacking: false }, quiz.theme || {});
+  quiz.theme = Object.assign({ background: null, textColor: null, logo: null, logoBacking: false }, quiz.theme || {});
   brandControls();
   $('#previewBtn').href = '/admin/preview/' + quizId;
   $('#previewBtn').addEventListener('click', () => { if (dirty) save(); });

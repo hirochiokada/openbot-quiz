@@ -8,7 +8,9 @@ Stack: Node.js 18+ · Express · Socket.IO (WebSocket) · front-end em HTML/JS p
 
 ## Identidade visual (cor de fundo e logo)
 
-No editor, em **Identidade visual**, o organizador escolhe uma das 6 cores prontas (ou o padrão roxo) e pode enviar o logo da empresa. A cor e o logo aparecem no apresentador, na entrada e no celular dos participantes. O texto (claro ou escuro) é escolhido sozinho para ter contraste de pelo menos 4,5:1.
+No editor, em **Identidade visual**, o organizador escolhe uma das 6 cores prontas (ou o padrão roxo) e pode enviar o logo da empresa. A cor e o logo aparecem na **capa**: a sala de espera do apresentador e a entrada do participante. Pergunta, revelação e classificação usam o visual padrão.
+
+Na capa, a cor do texto é escolhida junto com o fundo, entre **preto**, **branco** ou a cor escura do tema. O editor oferece só as opções que passam de 4,5:1 sobre o fundo; se a cor escolhida ficar sem nenhuma opção, o quiz não inicia e a mensagem diz para trocar a cor. Automático = a de maior contraste.
 
 - Logo: PNG, JPG ou WebP, até **500 KB** (o arquivo enviado). O navegador reduz para no máximo 400 px antes de salvar e regrava sem metadados (EXIF etc.). GIF e SVG não são aceitos.
 - Logo transparente ganha uma faixa branca atrás, para não sumir na cor do fundo.

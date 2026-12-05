@@ -79,8 +79,9 @@ function createPlayUI(root, { onAnswer }) {
   // chamado quando chega um novo estado do servidor
   function render(v) {
     view = v;
-    // cor do organizador: na página real vale a tela toda; na prévia, só o celular simulado
-    Theme.applyTheme(root.closest('.phone') || document.documentElement, v.quiz.theme);
+    // cor do organizador só na capa (sala de espera); perguntas, revelação e classificação usam o visual padrão.
+    // Na página real vale a tela toda; na prévia, só o celular simulado.
+    Theme.applyTheme(root.closest('.phone') || document.documentElement, Theme.coverTheme(v.phase, v.quiz.theme));
     const q = v.question;
     if (q && v.phase === 'question') {
       if (selQ !== q.index) { selQ = q.index; selected = []; sending = false; }

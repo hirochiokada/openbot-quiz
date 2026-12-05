@@ -111,7 +111,7 @@ const QuizStore = {
   remove(id) { localStorage.removeItem('quiz_q_' + id); },
   create(data = {}) {
     const q = {
-      id: uid(), title: 'Novo quiz', description: '', coverImage: null, theme: { background: null, logo: null, logoBacking: false }, openingMessage: '', closingMessage: '',
+      id: uid(), title: 'Novo quiz', description: '', coverImage: null, theme: { background: null, textColor: null, logo: null, logoBacking: false }, openingMessage: '', closingMessage: '',
       settings: { speedScoring: true, showCorrectAnswer: true, rankingMode: 'during', rankingSize: 5, showPersonalScore: true, shuffleQuestions: false, shuffleOptions: false },
       questions: [], createdAt: new Date().toISOString(), ...data,
     };
@@ -139,6 +139,10 @@ function validateQuiz(quiz) {
   const errors = [];
   if (!(quiz.title || '').trim()) errors.push('O quiz precisa de um título.');
   if (!quiz.questions.length) errors.push('Cadastre pelo menos uma pergunta.');
+  // mesma regra do servidor: a cor da capa precisa de uma cor de texto que passe de 4,5:1
+  const t = quiz.theme || {};
+  if (t.background && !Theme.textOptions(t.background).length) errors.push('Nenhuma cor de texto passa de 4,5:1 sobre a cor de fundo escolhida. Escolha outra cor.');
+  if (t.background && t.textColor && !Theme.textOptions(t.background).some(o => o.color === t.textColor)) errors.push('A cor do texto da capa não tem contraste de 4,5:1 sobre o fundo. Escolha outra opção.');
   quiz.questions.forEach((q, i) => {
     const n = `Pergunta ${i + 1}`;
     if (!(q.text || '').trim() && !q.image) errors.push(`${n}: informe o texto ou uma imagem.`);

@@ -8,21 +8,21 @@
 <style>
   body { background: var(--stage-bg, #120b3a); color: var(--stage-ink, #fff); overflow-x: hidden; }
   .stage { min-height: 100vh; padding: 2.2vh 3vw 110px; display: flex; flex-direction: column; background: var(--stage-bg, radial-gradient(1200px 700px at 15% 0%, #3a24c4 0%, transparent 60%), radial-gradient(900px 600px at 100% 100%, #7a2fb8 0%, transparent 60%), #120b3a); }
-  .s-top { display: flex; align-items: center; gap: 1rem; font-weight: 700; opacity: .9; }
+  .s-top { display: flex; align-items: center; gap: 1rem; font-weight: 700; }
   .s-top .pill { background: var(--overlay, rgba(255,255,255,.14)); padding: .35rem .9rem; border-radius: 999px; }
   h1.title { font-size: clamp(1.6rem, 3.4vw, 3.2rem); margin: 0; }
   .lobby { flex: 1; display: grid; grid-template-columns: minmax(280px, 42vh) 1fr; gap: 4vw; align-items: center; margin-top: 2vh; }
   .qrbox { background: #fff; border-radius: 22px; padding: 1.4vh; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
   .qrbox img { width: 100%; display: block; }
   .joininfo { text-align: center; margin-top: 1.4vh; }
-  .joininfo .url { font-size: clamp(.9rem, 1.4vw, 1.25rem); opacity: .85; word-break: break-all; }
+  .joininfo .url { font-size: clamp(.9rem, 1.4vw, 1.25rem); word-break: break-all; }
   .bigcode { font-size: clamp(2.4rem, 6vw, 5.5rem); font-weight: 900; letter-spacing: .12em; line-height: 1; margin-top: .4rem; }
   .count { font-size: clamp(1.2rem, 2vw, 1.8rem); font-weight: 800; margin: 1.5vh 0; display: flex; align-items: center; gap: .6rem; }
   .names { display: flex; flex-wrap: wrap; gap: .5rem; max-height: 48vh; overflow: auto; align-content: flex-start; }
   .chip { background: var(--overlay, rgba(255,255,255,.14)); padding: .45rem .8rem; border-radius: 999px; font-weight: 700; display: inline-flex; gap: .4rem; align-items: center; }
   .chip.new { animation: pop .25s ease-out; }
-  .chip.off { opacity: .45; }
-  .chip button { background: rgba(255,255,255,.16); border: 0; color: #fff; padding: .2rem .45rem; min-width: 32px; min-height: 32px; border-radius: 999px; font-size: .9rem; opacity: .9; }
+  .chip.off { border: 2px dashed currentColor; }
+  .chip button { background: rgba(255,255,255,.16); border: 0; color: #fff; padding: .2rem .45rem; min-width: 32px; min-height: 32px; border-radius: 999px; font-size: .9rem; }
   .chip button:hover { opacity: 1; background: rgba(255,255,255,.3); }
   .chip button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   @keyframes pop { from { transform: scale(.6); opacity: 0; } }

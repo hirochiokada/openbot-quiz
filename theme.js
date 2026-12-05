@@ -53,32 +53,53 @@
     return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   }
 
-  // escolhe o texto com maior contraste sobre o fundo
-  function readableTextColor(bgHex) {
-    let best = null;
-    for (const color of TEXT_CANDIDATES) {
-      const ratio = contrastRatio(bgHex, color);
-      if (!best || ratio > best.ratio) best = { color, ratio };
-    }
-    return best;
+  // Cores de texto que passam de 4,5:1 sobre o fundo, da melhor para a pior.
+  // Só essas são oferecidas no editor e aceitas pelo servidor. Lista vazia = fundo sem opção.
+  function textOptions(bgHex, candidates = TEXT_CANDIDATES) {
+    const bg = normalizeHex(bgHex);
+    if (!bg) return [];
+    return candidates
+      .map(color => ({ color, ratio: contrastRatio(bg, color) }))
+      .filter(o => o.ratio >= MIN_CONTRAST)
+      .sort((a, b) => b.ratio - a.ratio);
   }
 
-  // Aplica o tema como variáveis CSS no elemento. Sem cor de fundo, remove as variáveis
-  // e a página usa o visual padrão. Devolve { color, ratio } ou null.
+  // texto automático: o de maior contraste; null se nenhum passar
+  function readableTextColor(bgHex, candidates = TEXT_CANDIDATES) {
+    return textOptions(bgHex, candidates)[0] || null;
+  }
+
+  // texto escolhido pelo organizador vale só se passar; senão, cai no automático
+  function resolveTextColor(bgHex, chosen, candidates = TEXT_CANDIDATES) {
+    const opts = textOptions(bgHex, candidates);
+    const pick = chosen ? normalizeHex(chosen) : null;
+    return opts.find(o => o.color === pick) || opts[0] || null;
+  }
+
+  // o fundo colorido vale só na capa (sala de espera e entrada); nas outras telas, visual padrão
+  function coverTheme(phase, theme) {
+    return phase === 'lobby' ? theme : null;
+  }
+
+  // Aplica o tema como variáveis CSS no elemento. Sem cor de fundo (ou sem opção de texto),
+  // remove as variáveis e a página usa o visual padrão. Devolve { color, ratio } ou null.
   function applyTheme(el, theme) {
     const bg = theme && normalizeHex(theme.background);
-    if (!bg) {
+    const best = bg ? resolveTextColor(bg, theme.textColor) : null;
+    if (!best) {
       ['--stage-bg', '--stage-ink', '--overlay'].forEach(p => el.style.removeProperty(p));
       return null;
     }
-    const best = readableTextColor(bg);
     el.style.setProperty('--stage-bg', bg);
     el.style.setProperty('--stage-ink', best.color);
     el.style.setProperty('--overlay', best.color === '#ffffff' ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)');
     return best;
   }
 
-  const api = { PRESETS, MIN_CONTRAST, TEXT_CANDIDATES, normalizeHex, luminance, contrastRatio, readableTextColor, applyTheme };
+  // nomes das cores de texto, para o editor
+  const TEXT_LABELS = { '#000000': 'Preto', '#ffffff': 'Branco', '#17172b': 'Escuro do tema' };
+
+  const api = { PRESETS, MIN_CONTRAST, TEXT_CANDIDATES, TEXT_LABELS, normalizeHex, luminance, contrastRatio, textOptions, readableTextColor, resolveTextColor, coverTheme, applyTheme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Theme = api;
 })(typeof self !== 'undefined' ? self : this);

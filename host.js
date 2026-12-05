@@ -55,7 +55,8 @@ function announcePhase() {
 function draw() {
   document.title = `${S.quiz.title} · ${code}`;
   announcePhase();
-  Theme.applyTheme(document.documentElement, S.quiz.theme);
+  // cor da marca só na sala de espera (capa); pergunta, revelação, classificação e fim usam o visual padrão
+  Theme.applyTheme(document.documentElement, Theme.coverTheme(S.phase, S.quiz.theme));
   $('#pausedBanner').classList.toggle('hidden', !(S.phase === 'question' && S.paused));
   renderControls();
   renderDrawer();
@@ -66,13 +67,13 @@ function draw() {
   if (S.phase === 'lobby') {
     html = `<div class="lobby">
       <div><div class="qrbox"><img src="/api/sessions/${code}/qr.svg" alt="QR Code para entrar"></div>
-        <div class="joininfo"><div class="url" id="joinUrl"></div><div class="small" style="opacity:.75;margin-top:.6rem">ou acesse <b>${esc(location.host)}/join</b> e digite</div><div class="bigcode">${esc(code)}</div></div></div>
+        <div class="joininfo"><div class="url" id="joinUrl"></div><div class="small" style="margin-top:.6rem">ou acesse <b>${esc(location.host)}/join</b> e digite</div><div class="bigcode">${esc(code)}</div></div></div>
       <div>
         ${brandLogoHtml(S.quiz.theme, '', 'margin-bottom:1.2rem')}
         <h1 class="title">${esc(S.quiz.title)}</h1>
         ${S.quiz.openingMessage ? `<div class="msg" style="margin-top:1.2rem">${esc(S.quiz.openingMessage)}</div>` : S.quiz.description ? `<div class="msg" style="margin-top:1.2rem">${esc(S.quiz.description)}</div>` : ''}
         <div class="count">👥 ${S.total} participante${S.total === 1 ? '' : 's'} ${S.locked ? '<span class="badge warn">entradas bloqueadas</span>' : ''}</div>
-        <div class="names">${S.participants.map(p => `<span class="chip ${p.connected ? '' : 'off'} ${seenChips.has(p.id) ? '' : 'new'}">${esc(p.name)}<button data-kick="${p.id}" title="Remover" aria-label="Remover ${esc(p.name)}">✕</button></span>`).join('') || '<span style="opacity:.7">Aguardando participantes… Aponte a câmera do celular para o QR Code.</span>'}</div>
+        <div class="names">${S.participants.map(p => `<span class="chip ${p.connected ? '' : 'off'} ${seenChips.has(p.id) ? '' : 'new'}">${esc(p.name)}<button data-kick="${p.id}" title="Remover" aria-label="Remover ${esc(p.name)}">✕</button></span>`).join('') || '<span>Aguardando participantes… Aponte a câmera do celular para o QR Code.</span>'}</div>
       </div></div>`;
   } else if (S.phase === 'question' || S.phase === 'reveal') {
     const q = S.question, rv = S.reveal;

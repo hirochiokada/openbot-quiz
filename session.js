@@ -261,7 +261,7 @@ class LiveSession {
   // tema enviado ao apresentador e aos participantes (logo já como URL curta, ver extractImages)
   themeView() {
     const t = this.quiz.theme || {};
-    return { background: t.background || null, logo: t.logo || null, logoBacking: !!t.logoBacking };
+    return { background: t.background || null, textColor: t.textColor || null, logo: t.logo || null, logoBacking: !!t.logoBacking };
   }
 
   ranking() { return rank([...this.participants.values()]); }

@@ -86,7 +86,7 @@ const oldQuiz = {
 
 test('T3: quiz sem tema usa o visual atual (fundo null, sem logo)', () => {
   const q = normalizeQuiz(oldQuiz, null);
-  assert.deepStrictEqual(q.theme, { background: null, logo: null, logoBacking: false, errors: [] });
+  assert.deepStrictEqual(q.theme, { background: null, textColor: null, logo: null, logoBacking: false, errors: [] });
   assert.deepStrictEqual(validateForLive(q), []);
 });
 
@@ -110,5 +110,96 @@ test('T3: logo em formato que não é imagem aceita vira erro', () => {
 
 test('T3: tema não é objeto (lixo do cliente) cai no padrão, sem erro', () => {
   const q = normalizeQuiz({ ...oldQuiz, theme: 'roxo' }, null);
-  assert.deepStrictEqual(q.theme, { background: null, logo: null, logoBacking: false, errors: [] });
+  assert.deepStrictEqual(q.theme, { background: null, textColor: null, logo: null, logoBacking: false, errors: [] });
+});
+
+// ---------- 3.0.1: cor do texto na capa, fundo só na capa
+test('capa: toda cor de texto oferecida passa de 4,5:1 (conferido de novo com contrastRatio)', () => {
+  const samples = [...Theme.PRESETS.filter(p => p.hex).map(p => p.hex)];
+  for (let r = 0; r <= 255; r += 51) for (let g = 0; g <= 255; g += 51) for (let b = 0; b <= 255; b += 51) {
+    samples.push('#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join(''));
+  }
+  for (const bg of samples) {
+    for (const o of Theme.textOptions(bg)) {
+      const real = Theme.contrastRatio(bg, o.color);
+      assert.ok(real >= 4.5, `${o.color} sobre ${bg} deu ${real.toFixed(2)}:1`);
+    }
+  }
+});
+
+test('capa: vermelho com texto preto passa e com texto branco não é oferecido', () => {
+  const red = '#e5484d';
+  const colors = Theme.textOptions(red).map(o => o.color);
+  assert.ok(colors.includes('#000000'), 'preto deveria passar sobre vermelho');
+  assert.ok(!colors.includes('#ffffff'), 'branco não passa sobre vermelho e não deve ser oferecido');
+  assert.strictEqual(Theme.readableTextColor(red).color, '#000000');
+});
+
+test('capa: lista de opções vem da melhor para a pior, e o automático é a primeira', () => {
+  const opts = Theme.textOptions('#f5d76e');
+  for (let i = 1; i < opts.length; i++) assert.ok(opts[i - 1].ratio >= opts[i].ratio);
+  assert.strictEqual(Theme.readableTextColor('#f5d76e').color, opts[0].color);
+});
+
+test('capa: fundo sem nenhuma opção de texto é recusado (sem opção = lista vazia e automático nulo)', () => {
+  // com a lista {branco} sobre branco, nenhuma opção passa
+  assert.deepStrictEqual(Theme.textOptions('#ffffff', ['#ffffff']), []);
+  assert.strictEqual(Theme.readableTextColor('#ffffff', ['#ffffff']), null);
+  assert.strictEqual(Theme.resolveTextColor('#ffffff', '#ffffff', ['#ffffff']), null);
+});
+
+test('capa: a cor do texto escolhida vale quando passa', () => {
+  const el = fakeEl();
+  assert.deepStrictEqual(Theme.applyTheme(el, { background: '#0b2545', textColor: '#ffffff' }), { color: '#ffffff', ratio: Theme.contrastRatio('#0b2545', '#ffffff') });
+  assert.strictEqual(el.vars['--stage-ink'], '#ffffff');
+  Theme.applyTheme(el, { background: '#f5d76e', textColor: '#000000' });
+  assert.strictEqual(el.vars['--stage-ink'], '#000000');
+});
+
+test('capa: cor do texto escolhida que não passa cai no automático (nunca mostra texto ilegível)', () => {
+  const el = fakeEl();
+  Theme.applyTheme(el, { background: '#f5d76e', textColor: '#ffffff' }); // branco sobre amarelo: 1,42:1
+  assert.strictEqual(el.vars['--stage-ink'], Theme.readableTextColor('#f5d76e').color);
+  assert.ok(Theme.contrastRatio('#f5d76e', el.vars['--stage-ink']) >= 4.5);
+});
+
+test('capa: o fundo colorido só vale na sala de espera (lobby)', () => {
+  const t = { background: '#0b2545', textColor: null };
+  assert.strictEqual(Theme.coverTheme('lobby', t), t);
+  for (const phase of ['question', 'reveal', 'leaderboard', 'ended']) {
+    assert.strictEqual(Theme.coverTheme(phase, t), null, `${phase} deveria usar o visual padrão`);
+  }
+});
+
+test('capa: quiz aceita cor do texto que passa e a guarda normalizada', () => {
+  const q = normalizeQuiz({ ...oldQuiz, theme: { background: '#E5484D', textColor: '#000000' } }, null);
+  assert.strictEqual(q.theme.textColor, '#000000');
+  assert.deepStrictEqual(validateForLive(q), []);
+});
+
+test('capa: cor do texto sem contraste de 4,5:1 vira erro com mensagem clara', () => {
+  const q = normalizeQuiz({ ...oldQuiz, theme: { background: '#e5484d', textColor: '#ffffff' } }, null);
+  assert.strictEqual(q.theme.textColor, null);
+  assert.ok(validateForLive(q).some(e => e.includes('contraste de pelo menos 4,5:1')));
+});
+
+test('capa: cor do texto fora das opções (ex.: hex livre) vira erro', () => {
+  const q = normalizeQuiz({ ...oldQuiz, theme: { background: '#0b2545', textColor: '#123456' } }, null);
+  assert.ok(validateForLive(q).some(e => e.includes('Cor do texto inválida')));
+});
+
+test('capa: cor do texto sem fundo é ignorada, sem erro', () => {
+  const q = normalizeQuiz({ ...oldQuiz, theme: { background: null, textColor: '#000000' } }, null);
+  assert.strictEqual(q.theme.textColor, null);
+  assert.deepStrictEqual(validateForLive(q), []);
+});
+
+test('capa: com as três cores de texto, toda cor sólida tem ao menos uma opção (por isso a recusa só vale se a lista mudar)', () => {
+  // o melhor entre branco e preto nunca fica abaixo de ~4,58:1
+  let worst = Infinity;
+  for (let r = 0; r <= 255; r += 5) for (let g = 0; g <= 255; g += 5) for (let b = 0; b <= 255; b += 5) {
+    const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    worst = Math.min(worst, Theme.readableTextColor(hex).ratio);
+  }
+  assert.ok(worst >= 4.5, `pior caso ${worst.toFixed(2)}:1`);
 });

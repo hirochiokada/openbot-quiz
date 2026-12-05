@@ -25,12 +25,24 @@ const imgUrl = v => {
 // Erros ficam em theme.errors e impedem iniciar a sessão (ver validateForLive).
 const LOGO_RE = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
 function normalizeTheme(t) {
-  const out = { background: null, logo: null, logoBacking: false, errors: [] };
+  const out = { background: null, textColor: null, logo: null, logoBacking: false, errors: [] };
   if (!t || typeof t !== 'object') return out;
   if (t.background != null && t.background !== '') {
     const hex = Theme.normalizeHex(t.background);
     if (hex) out.background = hex;
     else out.errors.push('Cor de fundo inválida. Use um código como #3b25b8.');
+  }
+  // a cor do texto da capa vale só com fundo; tem de passar de 4,5:1 sobre ele
+  if (out.background) {
+    if (!Theme.textOptions(out.background).length) {
+      out.background = null;
+      out.errors.push('Nenhuma cor de texto (preto, branco ou escuro do tema) passa de 4,5:1 sobre essa cor de fundo. Escolha outra cor.');
+    } else if (t.textColor != null && t.textColor !== '') {
+      const txt = Theme.normalizeHex(t.textColor);
+      if (!txt || !Theme.TEXT_CANDIDATES.includes(txt)) out.errors.push('Cor do texto inválida. Escolha entre as opções oferecidas.');
+      else if (!Theme.textOptions(out.background).some(o => o.color === txt)) out.errors.push('A cor do texto escolhida não tem contraste de pelo menos 4,5:1 sobre o fundo. Escolha outra opção.');
+      else out.textColor = txt;
+    }
   }
   if (t.logo) {
     const m = typeof t.logo === 'string' ? LOGO_RE.exec(t.logo) : null;

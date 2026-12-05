@@ -93,7 +93,7 @@ test('tema: quiz sem tema usa o visual padrão (cor e logo nulos)', async t => {
   const token = await adminToken();
   const { code } = await (await createSession(token, quizBase)).json();
   const info = await (await fetch(`${BASE}/api/sessions/${code}/info`)).json();
-  assert.deepStrictEqual(info.theme, { background: null, logo: null, logoBacking: false });
+  assert.deepStrictEqual(info.theme, { background: null, textColor: null, logo: null, logoBacking: false });
 });
 
 test('tema: cor inválida impede iniciar a sessão com mensagem', async t => {
@@ -123,4 +123,27 @@ test('tema: o participante recebe cor e logo no estado da sala (socket)', async 
   assert.strictEqual(s.quiz.theme.background, '#0f3d2e');
   assert.match(s.quiz.theme.logo, /^\/img\//);
   assert.strictEqual(s.quiz.theme.logoBacking, false);
+});
+
+test('capa: a cor do texto escolhida chega à entrada (info)', async t => {
+  await startServer();
+  t.after(() => child.kill());
+  const token = await adminToken();
+  const quiz = { ...quizBase, theme: { background: '#e5484d', textColor: '#000000' } };
+  const r = await createSession(token, quiz);
+  assert.strictEqual(r.status, 200);
+  const { code } = await r.json();
+  const info = await (await fetch(`${BASE}/api/sessions/${code}/info`)).json();
+  assert.strictEqual(info.theme.background, '#e5484d');
+  assert.strictEqual(info.theme.textColor, '#000000');
+});
+
+test('capa: cor do texto sem contraste impede iniciar a sessão, com mensagem', async t => {
+  await startServer();
+  t.after(() => child.kill());
+  const token = await adminToken();
+  const r = await createSession(token, { ...quizBase, theme: { background: '#e5484d', textColor: '#ffffff' } });
+  assert.strictEqual(r.status, 400);
+  const body = await r.json();
+  assert.ok(body.errors.some(e => e.includes('contraste de pelo menos 4,5:1')));
 });
