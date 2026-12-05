@@ -15,9 +15,13 @@ const { SessionManager } = require('./session');
 const { toCsv, toXlsx, fileName } = require('./export');
 
 const PORT = Number(process.env.PORT || 3000);
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+// Recusa iniciar sem senha própria: a senha padrão "admin" é pública.
+if (!ADMIN_PASSWORD || ADMIN_PASSWORD === 'admin') {
+  console.error('[erro] ADMIN_PASSWORD não definido ou igual à senha padrão "admin". Defina uma senha própria, ex.: ADMIN_PASSWORD=minhasenha npm start');
+  process.exit(1);
+}
 const PUBLIC_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
-if (!process.env.ADMIN_PASSWORD) console.warn('[aviso] ADMIN_PASSWORD não definido — usando a senha padrão "admin".');
 
 const app = express();
 app.set('trust proxy', true);

@@ -24,7 +24,7 @@ Todo o código do servidor e do front-end fica na **raiz** do projeto: `server.j
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `ADMIN_PASSWORD` | `admin` | Senha da área administrativa. **Troque em produção.** |
+| `ADMIN_PASSWORD` | (obrigatória) | Senha da área administrativa. O servidor não inicia sem ela, nem com o valor `admin`. |
 | `PUBLIC_URL` | (endereço acessado) | URL pública usada no QR Code, ex.: `https://quiz.suaempresa.com.br` |
 | `PORT` | `3000` | Porta HTTP |
 | `MAX_PARTICIPANTS` | `250` | Limite por sessão |

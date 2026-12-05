@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test scoring.test.js",
+    "test": "node --test scoring.test.js startup.test.js",
     "loadtest": "node loadtest.js"
   },
   "license": "UNLICENSED",
