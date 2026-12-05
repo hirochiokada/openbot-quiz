@@ -28,7 +28,8 @@ body.play { background: var(--stage-bg, linear-gradient(160deg, #2a1a8f 0%, #5b3
 .pv-opt.sel { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .45), 0 3px 0 rgba(0, 0, 0, .2); transform: scale(1.01); }
 .pv-opt.sel .l::after { content: '✓'; }
 .pv-opt.sel .l span { display: none; }
-.pv-opt.dim { opacity: .35; }
+/* alternativa apagada: texto continua com a cor de texto do tema; só o fundo some */
+.pv-opt.dim { background: var(--stage-bg, linear-gradient(160deg, #2a1a8f 0%, #5b3df5 55%, #8e4ec6 100%)); color: var(--stage-ink, #fff); border-color: var(--overlay, rgba(255, 255, 255, .14)); box-shadow: none; }
 .pv-opt.right { border-color: #fff; outline: 3px solid #7cf5a8; }
 .pv-opt .mark { margin-left: auto; font-size: 1.2rem; }
 .pv-opts[aria-disabled="true"] .pv-opt { cursor: default; }
@@ -39,7 +40,9 @@ body.play { background: var(--stage-bg, linear-gradient(160deg, #2a1a8f 0%, #5b3
 .timer { position: relative; width: 46px; height: 46px; flex-shrink: 0; }
 .timer svg { transform: rotate(-90deg); }
 .timer .t { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: .95rem; }
-.timer.low .t { color: #ffd1d1; }
+/* anel e número usam a cor de texto do tema (contraste com o fundo, claro ou escuro) */
+.timer #pvArc { stroke: var(--stage-ink, #fff); }
+.timer.low .t { color: var(--stage-ink, #fff); }
 
 .pv-result { text-align: center; padding: 2rem 1.2rem; border-radius: 20px; }
 .pv-result.ok { background: #12a150; }
